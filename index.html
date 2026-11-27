@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08111f">
+  <meta name="description" content="GRID MANAGER — pilotez le réseau électrique français, région par région.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Grid Manager">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css?v=3">
+  <title>GRID MANAGER — National Power Grid</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigation principale">
+      <a class="brand" href="#overview" aria-label="Grid Manager, accueil">
+        <span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M22.5 3 8 22h10l-1 15 15-21H21z" fill="currentColor"/></svg></span>
+        <span class="brand-copy"><strong>GRID<span>MANAGER</span></strong><small>NATIONAL POWER GRID</small></span>
+      </a>
+      <div class="sidebar-label">OPÉRATIONS</div>
+      <nav class="nav-list" id="mainNav">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">◈</span><span>Centre de contrôle</span><span class="nav-ping"></span></button>
+        <button class="nav-item" data-view="network"><span class="nav-icon">⌘</span><span>Réseau & régions</span></button>
+        <button class="nav-item" data-view="fleet"><span class="nav-icon">ϟ</span><span>Parc de production</span></button>
+        <button class="nav-item" data-view="economy"><span class="nav-icon">▤</span><span>Finances</span></button>
+        <button class="nav-item" data-view="missions"><span class="nav-icon">⚑</span><span>Campagne & défis</span><span class="nav-count" id="missionCount">3</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="operator-card">
+        <div class="operator-avatar">GM</div><div class="operator-copy"><strong>Opérateur national</strong><small id="operatorLevel">Cadre · Niveau 1</small></div><button class="icon-button subtle" id="settingsOpen" aria-label="Paramètres">⚙</button>
+      </div>
+      <div class="sidebar-foot"><span class="live-dot"></span> SIMULATION LOCALE <span class="build-tag">v1.0</span></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb"><span>RÉSEAU NATIONAL</span><span class="crumb-sep">/</span><strong id="viewCrumb">CENTRE DE CONTRÔLE</strong></div>
+        <div class="topbar-actions">
+          <div class="clock-pill"><span class="clock-icon">◷</span><span id="simDate">Lun. 06:00</span><span class="clock-divider"></span><strong id="simStatus">EN PAUSE</strong></div>
+          <button class="icon-button" id="saveNow" aria-label="Sauvegarder" title="Sauvegarder">▣</button>
+          <button class="icon-button" id="settingsOpenTop" aria-label="Options" title="Options">⚙</button>
+          <button class="primary-button top-play" id="playToggle"><span class="play-glyph">▶</span><span>Reprendre</span></button>
+        </div>
+      </header>
+
+      <section class="view active" id="view-overview" aria-labelledby="overviewTitle">
+        <div class="welcome-row">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> PILOTAGE EN TEMPS RÉEL</div><h1 id="overviewTitle">Le réseau est entre vos mains<span class="title-period">.</span></h1><p class="subtitle">Équilibrez production, demande et échanges sur les 7 régions de France.</p></div>
+          <div class="welcome-actions"><button class="secondary-button" id="decisionOpen">⚑ <span>Décisions</span><span class="button-badge" id="decisionBadge">0</span></button><button class="secondary-button" id="cloudOpen">☁ <span>Cloud</span></button><button class="secondary-button" id="exportSave">↥ <span>Exporter</span></button></div>
+        </div>
+        <div class="metric-grid">
+          <article class="metric-card metric-frequency"><div class="metric-top"><span>FRÉQUENCE RÉSEAU</span><span class="metric-icon freq-icon">∿</span></div><div class="metric-value"><strong id="frequencyValue">50.00</strong><span>Hz</span><span class="status-pill stable" id="frequencyStatus">STABLE</span></div><div class="sparkline-wrap"><canvas id="frequencyChart" aria-label="Évolution de la fréquence" role="img"></canvas><div class="sparkline-labels"><span>−60 min</span><span>MAINTENANT</span></div></div></article>
+          <article class="metric-card"><div class="metric-top"><span>PRODUCTION TOTALE</span><span class="metric-icon production-icon">ϟ</span></div><div class="metric-value"><strong id="productionValue">—</strong><span>GW</span></div><div class="metric-foot"><span class="metric-sub" id="renewableShare">— % bas-carbone</span><span class="mini-delta positive">● EN SERVICE</span></div><div class="mini-bar"><span class="bar-nuclear" id="barNuclear"></span><span class="bar-hydro" id="barHydro"></span><span class="bar-renew" id="barRenew"></span><span class="bar-thermal" id="barThermal"></span></div><div class="legend-inline"><span><i class="dot nuclear"></i>Nucléaire</span><span><i class="dot hydro"></i>Hydro</span><span><i class="dot wind"></i>Renouvelable</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span>DEMANDE NATIONALE</span><span class="metric-icon demand-icon">⌁</span></div><div class="metric-value"><strong id="demandValue">—</strong><span>GW</span></div><div class="metric-foot"><span class="metric-sub" id="demandDelta">Pointe journalière estimée</span><span class="metric-secondary" id="demandPeak">— GW</span></div><div class="demand-track"><span id="demandTrack"></span><i></i></div><div class="metric-caption">CONSOMMATION TOTALE <b id="servedValue">— GW</b></div></article>
+          <article class="metric-card metric-money"><div class="metric-top"><span>TRÉSORERIE</span><span class="metric-icon money-icon">€</span></div><div class="metric-value"><strong id="cashValue">—</strong><span>€</span></div><div class="metric-foot"><span class="metric-sub" id="dailyBalance">Solde journalier</span><span class="money-trend" id="balanceValue">—</span></div><button class="text-button" data-nav="economy">Voir les finances <span>→</span></button></article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel map-panel">
+            <div class="panel-heading"><div><div class="eyebrow small-eye">SYNOPTIQUE NATIONAL</div><h2>Réseau interconnecté</h2></div><div class="panel-tools"><span class="map-legend"><i class="legend-line live-line"></i>Flux actif</span><button class="icon-button small-icon" data-nav="network" aria-label="Détails du réseau">↗</button></div></div>
+            <div class="map-wrap"><svg id="gridMap" viewBox="0 0 720 450" role="img" aria-label="Carte schématique des régions et des lignes à haute tension"></svg><div class="map-tooltip" id="mapTooltip" hidden></div><div class="map-compass"><span>N</span><i>↑</i></div><div class="map-scale">FRANCE · SYNOPTIQUE</div></div>
+            <div class="map-footer"><div class="map-stat"><span class="map-stat-dot"></span><span><b id="linesOnline">12 / 12</b> lignes opérationnelles</span></div><div class="map-stat"><span class="map-stat-label">ÉCHANGES EUROPE</span><b id="exchangeValue">— GW</b><span id="exchangeDirection" class="exchange-up">↗ export</span></div><button class="link-button" data-nav="network">Voir le réseau complet <span>→</span></button></div>
+          </article>
+          <article class="panel dispatch-panel">
+            <div class="panel-heading"><div><div class="eyebrow small-eye">ÉQUILIBRE DU SYSTÈME</div><h2>Production & demande</h2></div><div class="live-tag"><span></span> À L’INSTANT</div></div>
+            <div class="balance-hero"><div class="balance-numbers"><div><span>PRODUCTION</span><strong id="dispatchProd">— <small>GW</small></strong></div><div class="balance-equals">≈</div><div><span>DEMANDE</span><strong id="dispatchDemand">— <small>GW</small></strong></div></div><div class="balance-meter"><div class="meter-production" id="meterProduction"></div><div class="meter-demand" id="meterDemand"></div><div class="meter-center"></div></div><div class="meter-ends"><span>0 GW</span><span>CAPACITÉ DISPONIBLE <b id="availableCapacity">— GW</b></span><span>80 GW</span></div></div>
+            <div class="mix-list" id="mixList"></div>
+            <div class="dispatch-bottom"><span class="dispatch-note"><span class="spark-dot"></span><span id="dispatchNote">L’AGC ajuste la production automatiquement.</span></span><small id="operatorStreak" class="operator-streak">🔥 Série · 00:00</small><button class="link-button" data-nav="fleet">Gérer les centrales <span>→</span></button></div>
+          </article>
+        </div>
+
+        <div class="lower-grid">
+          <article class="panel region-panel"><div class="panel-heading"><div><div class="eyebrow small-eye">VUE OPÉRATIONNELLE</div><h2>État des régions</h2></div><button class="link-button" data-nav="network">Tout voir <span>→</span></button></div><div class="region-table-wrap"><table class="region-table"><thead><tr><th>RÉGION</th><th>ÉQUILIBRE</th><th>PRODUCTION</th><th>FRÉQUENCE</th><th>ÉTAT</th></tr></thead><tbody id="regionRows"></tbody></table></div></article>
+          <article class="panel event-panel"><div class="panel-heading"><div><div class="eyebrow small-eye">JOURNAL DE CONDUITE</div><h2>Derniers événements</h2></div><button class="icon-button small-icon" id="clearEvents" aria-label="Effacer les événements anciens">⌁</button></div><div class="event-list" id="eventList"></div><button class="link-button event-footer" data-nav="missions">Consulter les défis actifs <span>→</span></button></article>
+        </div>
+      </section>
+
+      <section class="view" id="view-network" aria-labelledby="networkTitle"><div class="view-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> TOPOLOGIE & TRANSITS</div><h1 id="networkTitle">Réseau & régions<span class="title-period">.</span></h1><p class="subtitle">Surveillez les flux, les capacités et les réserves locales.</p></div><div class="view-actions"><button class="secondary-button" id="repairLines">⌁ Réparer une ligne</button></div></div><div class="network-summary" id="networkSummary"></div><div class="network-layout"><article class="panel map-panel network-map-panel"><div class="panel-heading"><div><div class="eyebrow small-eye">7 ZONES DE CONDUITE · 12 LIGNES</div><h2>Synoptique de transport</h2></div><span class="live-tag"><span></span> FLUX DC</span></div><div class="map-wrap large-map"><svg id="gridMapLarge" viewBox="0 0 720 450" role="img" aria-label="Synoptique électrique français interactif"></svg><div class="map-scale">Réseau DC simplifié · flux redistribués selon les réactances</div></div><div class="line-table" id="lineRows"></div></article><article class="panel reserve-panel"><div class="panel-heading"><div><div class="eyebrow small-eye">DÉTAIL RÉGION</div><h2 id="selectedRegionTitle">Île-de-France</h2></div><span class="status-pill stable" id="regionStatus">NORMAL</span></div><div class="region-detail" id="regionDetail"></div><div class="panel-divider"></div><h3 class="subheading">Réserve et échanges</h3><div id="regionalDispatch"></div><div class="panel-divider"></div><div class="exchange-control"><div><b>Programme d’échanges européens</b><small>Export positif · import négatif</small></div><strong id="exchangeTargetLabel">+1.2 GW</strong><input id="exchangeSlider" type="range" min="-4" max="5" step="0.2" value="1.2" aria-label="Programme d'échanges européens"><button class="secondary-button full-button" id="applyExchange">Appliquer le programme</button></div></article></div><div class="region-cards" id="regionCards"></div></section>
+
+      <section class="view" id="view-fleet" aria-labelledby="fleetTitle"><div class="view-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> MOYENS DE PRODUCTION</div><h1 id="fleetTitle">Parc de production<span class="title-period">.</span></h1><p class="subtitle">Conduisez les groupes et planifiez les investissements.</p></div><div class="view-actions"><button class="secondary-button" id="weatherOpen">☼ Météo nationale</button><button class="primary-button" id="investOpen">＋ Investir</button></div></div><div class="fleet-kpis" id="fleetKpis"></div><div class="fleet-filters" id="fleetFilters"><button class="filter-chip active" data-filter="all">Toutes les filières</button><button class="filter-chip" data-filter="nuclear">Nucléaire</button><button class="filter-chip" data-filter="hydro">Hydraulique</button><button class="filter-chip" data-filter="wind">Éolien</button><button class="filter-chip" data-filter="solar">Solaire</button><button class="filter-chip" data-filter="thermal">Thermique</button></div><div class="plant-grid" id="plantGrid"></div></section>
+
+      <section class="view" id="view-economy" aria-labelledby="economyTitle"><div class="view-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> GESTION & INVESTISSEMENTS</div><h1 id="economyTitle">Finances<span class="title-period">.</span></h1><p class="subtitle">Suivez votre trésorerie et renforcez le système électrique.</p></div><div class="view-actions"><button class="secondary-button" id="exportSave2">↥ Exporter la sauvegarde</button><button class="primary-button" id="investOpen2">＋ Investir</button></div></div><div class="finance-kpis" id="financeKpis"></div><div class="economy-grid"><article class="panel"><div class="panel-heading"><div><div class="eyebrow small-eye">7 DERNIERS JOURS</div><h2>Résultat d’exploitation</h2></div><span class="chart-unit">€/jour</span></div><div class="finance-chart-wrap"><canvas id="financeChart" aria-label="Résultat journalier sur les sept derniers jours" role="img"></canvas></div><div class="finance-legend"><span><i class="dot income-dot"></i>Revenus</span><span><i class="dot cost-dot"></i>Charges</span><span><i class="dot net-dot"></i>Résultat net</span></div></article><article class="panel"><div class="panel-heading"><div><div class="eyebrow small-eye">STRUCTURE DU BUDGET</div><h2>Répartition des charges</h2></div></div><div class="budget-list" id="budgetList"></div><div class="panel-divider"></div><div class="budget-total"><span>Solde du jour</span><b id="financeDailyTotal">—</b></div></article></div><article class="panel investment-panel"><div class="panel-heading"><div><div class="eyebrow small-eye">PLANIFICATION</div><h2>Investissements en cours</h2></div><button class="primary-button" id="investOpen3">＋ Nouvel investissement</button></div><div id="projectList"></div></article><article class="panel ledger-panel"><div class="panel-heading"><div><div class="eyebrow small-eye">HISTORIQUE</div><h2>Journal financier</h2></div><span class="chart-unit">Montants simulés</span></div><div class="ledger-list" id="ledgerList"></div></article></section>
+
+      <section class="view" id="view-missions" aria-labelledby="missionsTitle"><div class="view-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> PROGRESSION DE L’OPÉRATEUR</div><h1 id="missionsTitle">Campagne & défis<span class="title-period">.</span></h1><p class="subtitle">Prenez les bonnes décisions et maintenez le réseau sous contrôle.</p></div><div class="view-actions"><div class="score-chip"><span>NOTE</span><b id="gradeValue">A</b><small id="scoreValue">1000 pts</small></div></div></div><div class="campaign-hero"><div class="campaign-copy"><div class="eyebrow">CAMPAGNE NATIONALE · SAISON 1</div><h2 id="campaignName">La première garde</h2><p id="campaignDescription">Assurez une journée complète d’alimentation sans interruption et gardez la fréquence dans sa plage nominale.</p><div class="campaign-progress"><span id="campaignProgressText">Jour 1 · 00:00 / 24:00</span><div class="progress-track"><span id="campaignProgressBar"></span></div></div></div><div class="campaign-emblem">⚡<span>RTE</span></div></div><div class="mission-grid"><article class="panel"><div class="panel-heading"><div><div class="eyebrow small-eye">OBJECTIFS ACTIFS</div><h2>Défis de conduite</h2></div><span class="challenge-refresh">Renouvellement quotidien</span></div><div id="challengeList"></div></article><article class="panel"><div class="panel-heading"><div><div class="eyebrow small-eye">DÉCISIONS EN ATTENTE</div><h2>Cellule de crise</h2></div><span class="status-pill warning" id="pendingDecisionsTag">0 EN ATTENTE</span></div><div id="decisionList"></div></article></div><article class="panel log-full-panel"><div class="panel-heading"><div><div class="eyebrow small-eye">HISTORIQUE COMPLET</div><h2>Journal de conduite</h2></div><button class="secondary-button" id="clearEvents2">Effacer les anciens</button></div><div id="fullEventList"></div></article></section>
+      <footer class="page-footer"><span>GRID MANAGER <span class="footer-sep">·</span> SIMULATION DE CONDUITE</span><span id="saveStateLabel">Service cloud prêt · connexion à effectuer</span><span>© 2026 · MODE HORS LIGNE</span></footer>
+    </main>
+  </div>
+  <nav class="mobile-nav" aria-label="Navigation mobile"><button class="active" data-view="overview"><span>◈</span>Vue</button><button data-view="network"><span>⌘</span>Réseau</button><button data-view="fleet"><span>ϟ</span>Parc</button><button data-view="economy"><span>▤</span>Finances</button><button data-view="missions"><span>⚑</span>Défis</button></nav>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <script src="app.js?v=8" defer></script>
+</body>
+</html>
